@@ -5,6 +5,9 @@ const SUPABASE_URL = "https://xxxcqtebhllawrovbwrl.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_wimWtPIZL63jEwIGdtazkg_T2lnqhcT";
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// ─── LIVE PRODUCTION BACKEND URL ──────────────────────────────────────────
+const API_BASE_URL = "https://ai-interview-simulator-9qyr.onrender.com";
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [authMode, setAuthMode] = useState('login');
@@ -101,7 +104,7 @@ export default function App() {
     const formData = new FormData();
     formData.append('file', file);
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/v1/generate-questions', { method: 'POST', body: formData });
+      const res = await fetch(`${API_BASE_URL}/api/v1/generate-questions`, { method: 'POST', body: formData });
       if (!res.ok) throw new Error();
       const data = await res.json();
       setCurrentQuestion(data.initial_question);
@@ -109,7 +112,7 @@ export default function App() {
       setHistory([{ role: 'assistant', text: data.initial_question }]);
       speakQuestion(data.initial_question);
     } catch {
-      alert('Could not reach backend.');
+      alert('Could not reach backend cloud endpoints.');
     } finally {
       setLoading(false);
     }
@@ -147,7 +150,7 @@ export default function App() {
     const formData = new FormData();
     formData.append('file', new File([blob], 'response.webm', { type: 'audio/webm' }));
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/v1/process-audio', { method: 'POST', body: formData });
+      const res = await fetch(`${API_BASE_URL}/api/v1/process-audio`, { method: 'POST', body: formData });
       if (!res.ok) throw new Error();
       const data = await res.json();
       setCurrentTranscript(data.transcript);
@@ -164,7 +167,7 @@ export default function App() {
     const updatedHistory = [...history, { role: 'user', text: currentTranscript }];
     setHistory(updatedHistory);
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/v1/chat-turn', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/chat-turn`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ history: updatedHistory, drill_depth: drillDepth, total_questions_asked: totalAsked }),
@@ -191,7 +194,7 @@ export default function App() {
   const handleFinalEvaluation = async (finalHistory) => {
     setAudioLoading(true);
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/v1/evaluate-assessment', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/evaluate-assessment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ history: finalHistory }),
@@ -476,7 +479,7 @@ export default function App() {
             {evaluation && (
               <div style={{ width: '100%' }}>
                 <div style={s.pageHeader}>
-                  <div style={s.pageBadge} style={{ background: 'rgba(34,197,94,0.1)', color: '#16A34A', border: '1px solid rgba(34,197,94,0.2)', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, padding: '5px 14px', borderRadius: 20, marginBottom: 12 }}>
+                  <div style={{ background: 'rgba(34,197,94,0.1)', color: '#16A34A', border: '1px solid rgba(34,197,94,0.2)', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, padding: '5px 14px', borderRadius: 20, marginBottom: 12 }}>
                     <i className="ti ti-trophy" style={{ fontSize: 13 }} /> Session Complete
                   </div>
                   <h1 style={s.gradientHeading}>Session Report</h1>
@@ -621,7 +624,6 @@ const GRAD = 'linear-gradient(135deg, #FF416C, #FF4B2B)';
 const GRAD_LIGHT = 'linear-gradient(135deg, rgba(255,65,108,.1), rgba(255,75,43,.06))';
 
 const s = {
-  // Auth
   authWrapper: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F3F4F6', fontFamily: "'Inter', sans-serif" },
   authCard: { background: '#FFFFFF', padding: '48px', borderRadius: '20px', boxShadow: '0 8px 40px rgba(0,0,0,.07)', maxWidth: '460px', width: '100%', border: '1px solid #E5E7EB' },
   authLogoRow: { display: 'flex', alignItems: 'center', gap: 14, marginBottom: 32 },
@@ -636,10 +638,8 @@ const s = {
   input: { width: '100%', padding: '15px 16px 15px 46px', borderRadius: 12, border: '1.5px solid #E5E7EB', background: '#F9FAFB', color: '#111827', outline: 'none', fontSize: 15, fontFamily: 'inherit', transition: 'border-color .15s' },
   toggleLink: { fontSize: 14, color: '#EA580C', cursor: 'pointer', marginTop: 20, textAlign: 'center', fontWeight: 600 },
 
-  // App shell — 30 / 70 split
   appContainer: { display: 'flex', minHeight: '100vh', background: '#F3F4F6', fontFamily: "'Inter', sans-serif" },
 
-  // Sidebar — 30%
   leftSidebar: {
     width: '30%',
     maxWidth: '340px',
@@ -657,7 +657,6 @@ const s = {
   logoTitle: { fontSize: 18, fontWeight: 800, color: '#111827', letterSpacing: '-0.02em' },
   logoSub: { fontSize: 12, color: '#9CA3AF', fontWeight: 500 },
 
-  // Mini stats in sidebar
   sidebarStatsRow: { display: 'flex', background: '#F9FAFB', border: '1px solid #F0F0F0', borderRadius: 14, padding: '14px 0', marginBottom: 18 },
   sidebarStat: { flex: 1, textAlign: 'center' },
   sidebarStatNum: { fontSize: 22, fontWeight: 800, color: '#111827', lineHeight: 1 },
@@ -682,33 +681,27 @@ const s = {
   sidebarFooter: { marginTop: 12, paddingTop: 14, borderTop: '1px solid #F0F0F0' },
   signOutBtn: { display: 'flex', alignItems: 'center', gap: 10, background: '#FFF5F5', border: '1px solid #FEE2E2', color: '#EF4444', fontSize: 14, fontWeight: 600, cursor: 'pointer', padding: '12px 16px', borderRadius: 12, width: '100%', fontFamily: 'inherit', transition: 'all .15s' },
 
-  // Workspace — 70%
   rightWorkspace: { flex: 1, padding: '32px 36px', display: 'flex', justifyContent: 'center', boxSizing: 'border-box', overflowY: 'auto' },
   contentCard: { background: '#FFFFFF', width: '100%', maxWidth: '860px', padding: '36px', borderRadius: '20px', boxShadow: '0 4px 30px rgba(0,0,0,.04)', border: '1px solid #F0F0F0', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' },
 
-  // Common
   pageHeader: { marginBottom: 28 },
   pageBadge: { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#EA580C', background: 'rgba(234,88,12,0.08)', border: '1px solid rgba(234,88,12,0.15)', padding: '5px 14px', borderRadius: 20, marginBottom: 12, letterSpacing: '.02em' },
   gradientHeading: { fontSize: 32, fontWeight: 800, margin: '0 0 8px', letterSpacing: '-0.03em', background: GRAD, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' },
   subtext: { fontSize: 15, color: '#9CA3AF', margin: 0, lineHeight: 1.65 },
   gradientBtn: { background: GRAD, color: '#FFFFFF', border: 'none', borderRadius: 14, padding: '16px 28px', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'inherit', transition: 'opacity .15s' },
 
-  // Upload
   dropzone: { border: '2px dashed #E5E7EB', borderRadius: 16, padding: '52px 28px', cursor: 'pointer', background: '#FAFAFA', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginBottom: 22, transition: 'all .2s' },
   dropzoneOver: { borderColor: '#FF416C', background: 'rgba(255,65,108,.02)' },
   dzIconWrap: { width: 68, height: 68, borderRadius: 17, background: GRAD_LIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   uploadPill: { display: 'inline-flex', alignItems: 'center', gap: 7, background: GRAD_LIGHT, border: '1px solid rgba(255,65,108,.2)', borderRadius: 20, padding: '6px 16px', fontSize: 13, fontWeight: 700, color: '#EA580C', marginTop: 6 },
 
-  // Stats
   statRow: { display: 'flex', gap: 10, marginTop: 10 },
   statChip: { display: 'inline-flex', alignItems: 'center', gap: 7, background: '#F9FAFB', border: '1px solid #F0F0F0', borderRadius: 20, padding: '7px 14px' },
 
-  // Question
   questionBanner: { background: 'linear-gradient(135deg, #FFF7ED, #FFF0E0)', border: '1.5px solid #FFEDD5', borderRadius: 16, padding: '24px 26px' },
   questionTag: { display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 11, fontWeight: 700, color: '#EA580C', letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: 12 },
   questionText: { fontSize: 19, fontWeight: 600, color: '#1F2937', margin: 0, lineHeight: 1.6 },
 
-  // Recorder
   recorderInterface: { border: '1px solid #F0F0F0', borderRadius: 16, padding: '28px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, background: '#FAFAFA' },
   recorderTop: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 },
   micBtnIdle: { width: 72, height: 72, borderRadius: '50%', border: '1.5px solid #E5E7EB', background: '#FFFFFF', fontSize: 26, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#374151', boxShadow: '0 2px 14px rgba(0,0,0,.07)', transition: 'transform .15s' },
@@ -719,17 +712,14 @@ const s = {
   transcriptContainer: { width: '100%', background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 12, padding: '14px 18px' },
   transcriptLabel: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: '#9CA3AF', letterSpacing: '.06em', textTransform: 'uppercase' },
 
-  // Evaluation
   evaluationBox: { background: '#F9FAFB', border: '1px solid #F0F0F0', borderRadius: 16, padding: 26, marginBottom: 22 },
 
-  // Dashboard
   emptyState: { display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '70px 24px', textAlign: 'center' },
   emptyIcon: { width: 72, height: 72, borderRadius: 18, background: GRAD_LIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center' },
   historyRowCard: { background: '#FFFFFF', border: '1px solid #F0F0F0', borderRadius: 16, padding: 22, transition: 'box-shadow .2s' },
   scoreBadge: { background: GRAD_LIGHT, color: '#EA580C', fontWeight: 800, fontSize: 15, padding: '7px 18px', borderRadius: 20, border: '1px solid rgba(255,65,108,.15)', whiteSpace: 'nowrap' },
   nestedDetailsBox: { background: '#F9FAFB', borderRadius: 12, border: '1px solid #F0F0F0', padding: '16px', marginTop: 12, fontSize: 14, color: '#4B5563', lineHeight: 1.7, whiteSpace: 'pre-wrap' },
 
-  // Tips
   tipGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, width: '100%' },
   tipSubBlock: { background: '#FAFAFA', border: '1px solid #F0F0F0', borderRadius: 16, padding: 22 },
   tipHead: { display: 'flex', alignItems: 'center', gap: 11, fontSize: 16, fontWeight: 700, color: '#111827', marginBottom: 16 },
