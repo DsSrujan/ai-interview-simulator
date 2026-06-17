@@ -8,10 +8,15 @@ from pypdf import PdfReader
 
 app = FastAPI(title="Groq-Charged High-Throughput Interview Core", version="4.0.0")
 
+from fastapi.middleware.cors import CORSMiddleware
+
+# ... existing code ...
+
 origins = [
     "http://localhost:5173",
-    "https://ai-interview-simulator-azure.vercel.app"  # ◄── ADD THIS EXACT LINE
+    "https://ai-interview-simulator-azure.vercel.app"  # ◄── Ensure this exact URL is here without a trailing slash
 ]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
