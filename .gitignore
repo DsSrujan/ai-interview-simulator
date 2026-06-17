@@ -1,0 +1,28 @@
+# Root dependencies block
+node_modules/
+dist/
+.env
+
+# Sub-folder dependencies block
+backend-core/node_modules/
+backend-core/venv/
+backend-core/env/
+frontend-ui/node_modules/
+frontend-ui/dist/
+# Node dependencies (Frontend)
+frontend-ui/node_modules/
+frontend-ui/dist/
+frontend-ui/.env
+
+# Python files (Backend)
+backend-core/__pycache__/
+backend-core/.pytest_cache/
+backend-core/.env
+backend-core/venv/
+backend-core/env/
+*.pyc
+
+# Local system configurations
+.DS_Store
+Thumbs.db
+.vscode/
