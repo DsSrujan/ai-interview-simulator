@@ -2,7 +2,6 @@ import os
 import json
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from google import genai  # Kept exclusively for ultra-fast audio files upload
 from groq import Groq     # Intercepts all text processing with zero daily limit restrictions
 import io
 from pypdf import PdfReader
